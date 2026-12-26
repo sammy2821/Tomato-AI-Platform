@@ -48,6 +48,10 @@ Open http://localhost:8080. Compose runs each service in its own container behin
 **Single container** (what `render.yaml` uses): the image's default command serves everything on one port, with the workers in a
 separate process. It used 192 MB in a container limited to 512 MB. It needs `DATABASE_URL` (Postgres with pgvector) and `REDIS_URL`.
 
+To deploy on Render: create a Neon Postgres database, then in Render choose New, Blueprint, pick this repo, and paste `DATABASE_URL` and the
+provider keys. Free Render services sleep after 15 idle minutes, so point an uptime monitor at `/healthz` every 10 minutes. That
+page does not touch Postgres, so Neon can still suspend.
+
 **Without Docker:** Python 3.13, Postgres with pgvector, and Redis on their default ports.
 
 ```bash
@@ -64,7 +68,7 @@ uvicorn tomato.all_in_one:app --port 8000
 | Endpoint | Notes |
 |---|---|
 | `POST /v1/chat/completions` | OpenAI format, `stream`, `tools`, `response_format`. `model` is a route (`auto`, `cheapest`, `fastest`, `best-quality`), a model id, or anything else, which uses the team's default route |
-| `GET /v1/models`, `POST /v1/feedback` | List routes and models; attach thumbs up/down to a trace for A/B metrics |
+| `GET /v1/models`, `POST /v1/feedback` | List routes and models; rate an answer for A/B metrics with `{"trace_id": "<x-tomato-trace-id>", "score": 1}` (or `-1`) |
 | `POST /api/eval/team`, `GET /api/eval/providers` | Test hooks, on only when `EVAL_HOOKS_ENABLED=true` |
 | `/mcp` | MCP over streamable HTTP, `Authorization: Bearer $MCP_TOKEN`, seven read-only tools |
 

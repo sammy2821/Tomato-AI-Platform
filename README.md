@@ -3,8 +3,32 @@
 One OpenAI-compatible gateway that every Tomato team uses to reach LLMs: routing with fallback, budgets, semantic cache,
 guardrails, prompt versions with evals, and a trace for every request. Python 3.13, FastAPI, Postgres with pgvector, Redis.
 
-- **Design:** [ARCHITECTURE.md](ARCHITECTURE.md)
-- **Pages:** `/` overview, `/admin/` console, `/agent/` refund agent, `/v1` gateway, `/mcp` MCP server
+## What we built, in 3 lines
+
+1. An OpenAI-compatible LLM gateway in Python with policy routing, circuit breakers, cross-provider fallback, ₹/token budgets, a semantic cache and PII/topic/schema guardrails (Hindi included).
+2. A control plane with an admin UI, versioned prompts, evals, A/B and shadow tests, and a trace for every request through an async pipeline.
+3. A refund agent that reaches LLMs only through the gateway, plus an MCP server. 50 concurrent streams, p95 overhead under 30 ms.
+
+## Where to find each submission item
+
+| The form asks for | Where it is |
+|---|---|
+| Live link | Not deployed yet |
+| Setup steps | [Run it](#run-it) |
+| `.env.example` | [.env.example](.env.example) |
+| Test logins | [Test logins](#test-logins) |
+| Feature status | [Feature status](#feature-status) |
+| Load-test numbers | [Load test](#load-test) |
+| AI usage log | [AI usage log](#ai-usage-log) |
+| Diagram, data model, trade-offs | [ARCHITECTURE.md](ARCHITECTURE.md) |
+| Where the hot path ends | [ARCHITECTURE.md](ARCHITECTURE.md#where-the-hot-path-ends) |
+| How the breaker opens and closes | [ARCHITECTURE.md](ARCHITECTURE.md#how-the-breaker-opens-and-closes) |
+| How the cache avoids wrong answers | [ARCHITECTURE.md](ARCHITECTURE.md#how-it-avoids-wrong-answers) |
+| What breaks first at 10x traffic | [ARCHITECTURE.md](ARCHITECTURE.md#what-breaks-first-at-10x-traffic) |
+
+## Test logins
+
+Pages: `/` overview, `/admin/` console, `/agent/` refund agent, `/v1` gateway, `/mcp` MCP server
 
 | Test login | User | Password | Can do |
 |---|---|---|---|

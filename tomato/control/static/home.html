@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Tomato AI Platform</title>
+<link rel="icon" href="/admin/logo.svg"><link rel="stylesheet" href="/admin/style.css">
+</head>
+<body><main style="margin:auto;max-width:860px;padding-top:9vh">
+<img src="/admin/logo.svg" alt="" width="56" height="56">
+<h1 style="font-size:40px;margin:14px 0 10px">Tomato AI Platform</h1>
+<p>One OpenAI-compatible gateway for every product team, with routing, fallbacks, caching, guardrails, budgets, a prompt registry, evals and tracing.</p>
+<div class="section"><h2>Refund agent</h2><p>Chat with an agent that reaches its LLMs only through the gateway. Simulate a provider outage while it works.</p><a href="/agent/">Open the refund agent</a></div>
+<div class="section"><h2>Admin console</h2><p>Dashboard, traces, teams and budgets, routing, prompts, evals and a playground. Test logins are in the README.</p><a href="/admin/">Open the admin console</a></div>
+<div class="section"><h2>API</h2><pre>curl /v1/chat/completions \
+  -H "Authorization: Bearer $TEAM_KEY" -H "Content-Type: application/json" \
+  -d '{"model": "auto", "messages": [{"role": "user", "content": "Hello"}]}'</pre></div>
+</main></body></html>

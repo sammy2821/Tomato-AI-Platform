@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Tomato refund agent</title>
+<link rel="icon" href="/agent/logo.svg"><link rel="stylesheet" href="/agent/agent.css">
+</head>
+<body>
+<header><img src="/agent/logo.svg" alt="" width="30" height="30"><h1>Refund help</h1>
+<label>Customer <select id="customer"></select></label><label>Simulate an outage at <select id="chaos"><option value="">Nobody</option></select></label><button id="restart">Start over</button></header>
+<div id="cols"><main><div id="log" aria-live="polite"></div><div id="tries"></div>
+<form id="say"><input id="text" maxlength="1000" placeholder="What went wrong with your order?" autocomplete="off" aria-label="Message" required><button>Send</button></form></main>
+<aside><h2>Orders</h2><div id="orders"></div><h2>What the agent did</h2><p class="dim">Each model call went through the gateway. Open its trace in the admin console.</p><ol id="steps"></ol></aside></div>
+<script type="module" src="/agent/agent.js"></script>
+</body></html>

@@ -1,0 +1,56 @@
+# Split deployment: one container per service, Caddy in front. Needs a .env file (copy .env.example).
+x-app: &app
+  build: .
+  image: tomato-ai-platform
+  env_file: .env
+  environment: &env
+    DATABASE_URL: postgresql://tomato:tomato@postgres:5432/tomato
+    REDIS_URL: redis://redis:6379/0
+    GATEWAY_URL: http://gateway:8000
+    MASTER_SECRET: ${MASTER_SECRET:?set MASTER_SECRET in .env}
+  restart: unless-stopped
+  depends_on:
+    postgres: { condition: service_healthy }
+    redis: { condition: service_healthy }
+
+services:
+  gateway:
+    <<: *app
+    command: uvicorn tomato.gateway.app:app --host 0.0.0.0 --port 8000 --workers 2 --no-access-log
+  control:
+    <<: *app
+    command: uvicorn tomato.control.app:app --host 0.0.0.0 --port 8000 --proxy-headers --forwarded-allow-ips=* --no-access-log
+  agent:
+    <<: *app
+    command: uvicorn tomato.agent.app:app --host 0.0.0.0 --port 8000 --no-access-log
+  mcp:
+    <<: *app
+    command: uvicorn tomato.mcp_server:app --host 0.0.0.0 --port 8000 --no-access-log
+  trace-worker:
+    <<: *app
+    command: python -m tomato.workers.main traces
+  eval-worker:
+    <<: *app
+    command: python -m tomato.workers.main evals shadow
+
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment: { POSTGRES_USER: tomato, POSTGRES_PASSWORD: tomato, POSTGRES_DB: tomato }
+    volumes: [pg:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U tomato"], interval: 2s, retries: 30 }
+    restart: unless-stopped
+  redis:
+    image: redis:7-alpine
+    command: redis-server --appendonly yes
+    volumes: [redis:/data]
+    healthcheck: { test: ["CMD", "redis-cli", "ping"], interval: 2s, retries: 30 }
+    restart: unless-stopped
+  proxy:
+    image: caddy:2-alpine
+    ports: ["${HTTP_PORT:-8080}:80", "${HTTPS_PORT:-8443}:443"]
+    environment: { SITE: "${SITE:-:80}" }
+    volumes: ["./deploy/Caddyfile:/etc/caddy/Caddyfile:ro", "caddy:/data"]
+    depends_on: [gateway, control, agent, mcp]
+    restart: unless-stopped
+
+volumes: { pg: {}, redis: {}, caddy: {} }

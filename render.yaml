@@ -1,0 +1,25 @@
+# Render blueprint: one container plus Redis. Postgres comes from Neon (DATABASE_URL), whose free tier has pgvector.
+services:
+  - type: web
+    name: tomato-ai-platform
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /healthz
+    envVars:
+      - { key: DATABASE_URL, sync: false }
+      - { key: GROQ_API_KEY, sync: false }
+      - { key: GEMINI_API_KEY, sync: false }
+      - { key: MISTRAL_API_KEY, sync: false }
+      - { key: MASTER_SECRET, generateValue: true }
+      - { key: MCP_TOKEN, generateValue: true }
+      - { key: EVAL_HOOKS_ENABLED, value: "true" }
+      - { key: PG_KEEP_WARM, value: "false" }
+      - key: REDIS_URL
+        fromService: { type: keyvalue, name: tomato-redis, property: connectionString }
+  - type: keyvalue
+    name: tomato-redis
+    plan: free
+    region: singapore
+    ipAllowList: []
+    maxmemoryPolicy: noeviction

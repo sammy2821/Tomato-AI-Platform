@@ -1,0 +1,12 @@
+# SITE=":80" for local use. Set SITE=your.domain, HTTP_PORT=80, HTTPS_PORT=443 for automatic HTTPS.
+{$SITE} {
+	@gateway path /v1/* /api/eval/* /healthz /readyz
+	reverse_proxy @gateway gateway:8000 {
+		flush_interval -1
+	}
+	@agent path /agent /agent/*
+	reverse_proxy @agent agent:8000
+	@mcp path /mcp /mcp/*
+	reverse_proxy @mcp mcp:8000
+	reverse_proxy control:8000
+}
